@@ -1,6 +1,6 @@
 /* Generated into dist/sw.js. Never caches feedback POSTs or external services. */
-const VERSION = "fd8d4ab45d03ea6912ea";
-const FILES = ["assets/index-6xm0lhVJ.css","assets/index-BVTAM6l7.js","audio/complete.wav","audio/correct.wav","audio/wrong.wav","favicon.svg","icons.svg","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/logo.svg","icons/maskable-512.png","index.html","manifest.webmanifest","privacy.html"];
+const VERSION = "7780a4ccdae9513ae023";
+const FILES = ["assets/index-BPyv3V0m.css","assets/index-Ds4gyS70.js","audio/complete.wav","audio/correct.wav","audio/wrong.wav","favicon.svg","icons.svg","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/logo.svg","icons/maskable-512.png","index.html","manifest.webmanifest","privacy.html"];
 const scope = self.registration.scope;
 const prefix = 'fluentstep-pwa:' + scope + ':';
 const cacheName = prefix + VERSION;
