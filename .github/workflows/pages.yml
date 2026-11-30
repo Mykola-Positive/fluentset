@@ -1,0 +1,66 @@
+name: Build and publish FluentSet
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish FluentSet'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['FluentSet-Source.zip']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fluentset-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Extract source
+        run: |
+          mkdir -p "$RUNNER_TEMP/fluentset-src"
+          unzip -q FluentSet-Source.zip -d "$RUNNER_TEMP/fluentset-src"
+          echo "SOURCE_DIR=$RUNNER_TEMP/fluentset-src" >> "$GITHUB_ENV"
+
+      - name: Install and build
+        working-directory: ${{ env.SOURCE_DIR }}
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          npm test
+          npm run build -- --base=./
+          node scripts/prepare-pwa.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FluentSet-preview
+          path: ${{ env.SOURCE_DIR }}/dist
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && vars.FLUENTSET_AUTO_PUBLISH == 'true'))
+        with:
+          path: ${{ env.SOURCE_DIR }}/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && vars.FLUENTSET_AUTO_PUBLISH == 'true'))
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
